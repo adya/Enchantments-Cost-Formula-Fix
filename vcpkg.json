@@ -4,9 +4,11 @@
   "description": "A mod that makes enchanting cost scale with Player's skill level.",
   "homepage": "https://github.com/adya/Enchantments-Cost-Formula-Fix",
   "license": "MIT",
-  "builtin-baseline": "b545373a9a536dc559dac8583467a21497a0e897",
+  "builtin-baseline": "ee12231b20c95013c6638d845d04c91559a1d1ff",
   "dependencies": [
     "boost-stl-interfaces",
+    "directxtk",
+    "rapidcsv",
     "rsm-binary-io",
     "spdlog",
     "xbyak"

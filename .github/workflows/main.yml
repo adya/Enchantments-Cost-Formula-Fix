@@ -10,19 +10,11 @@ concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   release:
-    uses: adya/pack-skse-mod/.github/workflows/pack.yml@main
+    uses: adya/pack-skse-mod/.github/workflows/pack.yml@ng
     with:
-      CMAKE_SE_BUILD_PRESET: 'vs2022-windows-vcpkg-se'
-      CMAKE_AE_BUILD_PRESET: 'vs2022-windows-vcpkg-ae'
-      CMAKE_VR_CONFIG_PRESET: ''
-      CMAKE_VR_BUILD_PRESET: ''
-      FOMOD_INCLUDE_PDB: true
-      FOMOD_MOD_NAME: "Enchanting Cost Formula Fix"
-      FOMOD_MOD_AUTHOR: "sasnikol"
-      FOMOD_MOD_NEXUS_ID: "62144"
-      FOMOD_DEFAULT_IMAGE: "FOMOD/images/cover.png"
-      FOMOD_SE_MIN_GAME_VERSION: '1.5'
-      FOMOD_AE_MIN_GAME_VERSION: '1.6'
-      VCPKG_COMMIT_ID: 'b545373a9a536dc559dac8583467a21497a0e897'
+      MOD_NAME: "Enchanting Cost Formula Fix"
