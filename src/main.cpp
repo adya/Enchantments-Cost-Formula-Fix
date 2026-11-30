@@ -67,8 +67,7 @@ SKSE_EXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 
-	// The CalculateCostHook branch takes 14 bytes of the trampoline.
-	SKSE::Init(a_skse, { .log = false, .trampoline = true, .trampolineSize = 14 });
+	SKSE::Init(a_skse, { .log = false, .trampoline = true, .trampolineSize = 128 });
 
 	SKSE::GetMessagingInterface()->RegisterListener(MessageHandler);
 
