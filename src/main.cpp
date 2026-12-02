@@ -1,18 +1,23 @@
-#include "Hooks.h"
+#include "BaseCostStorage.h"
+#include "EnchantmentValueFix.h"
+#include "LinkedEnchantmentsFix.h"
+#include "Options.h"
+#include "PreviewCostHook.h"
+
+#include "MCPMenu.h"
 
 void MessageHandler(SKSE::MessagingInterface::Message* a_message)
 {
 	switch (a_message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
-		ECFF::Install();
+		ECFF::Options::Load();
+		ECFF::BaseCostStorage::Install();
+		ECFF::EnchantmentValueFix::Install();
+		ECFF::LinkedEnchantmentsFix::Install();
+		ECFF::PreviewCostHook::Install();
 		break;
 	case SKSE::MessagingInterface::kPostPostLoad:
-		break;
-	case SKSE::MessagingInterface::kDataLoaded:
-		break;
-	case SKSE::MessagingInterface::kPreLoadGame:
-		break;
-	case SKSE::MessagingInterface::kPostLoadGame:
+		ECFF::Menu::Register();
 		break;
 	default:
 		break;

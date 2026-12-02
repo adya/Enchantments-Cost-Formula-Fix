@@ -29,6 +29,9 @@ message(
 	"Building ${NAME} ${VERSION} for Skyrim SE/AE/VR at ${SkyrimPath} with CommonLibSSE-NG at ${CommonLibPath}."
 )
 
+# Ports that aren't in the vcpkg registry, e.g. SKSE Menu Framework. Must be set before the toolchain is loaded.
+set(VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ports")
+
 if (DEFINED VCPKG_ROOT)
 	set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
 	set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "")
@@ -102,6 +105,7 @@ else ()
 endif()
 
 set(SKSE_HOOKING_INCLUDE_DIR "extern/SKSEHooking")
+find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp")
 
 # ---- Auto-discover all source and header files ----
 
@@ -179,12 +183,16 @@ target_compile_definitions(
 		_UNICODE
 )
 
+find_path(SIMPLEINI_INCLUDE_DIRS "SimpleIni.h")
+
 target_include_directories(
 	${PROJECT_NAME}
 	PRIVATE
 		${CMAKE_CURRENT_BINARY_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 		${SKSE_HOOKING_INCLUDE_DIR}
+		${SKSE_MCP_INCLUDE_DIRS}
+		${SIMPLEINI_INCLUDE_DIRS}
 )
 
 target_link_libraries(

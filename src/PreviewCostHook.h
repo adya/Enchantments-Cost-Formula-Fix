@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ECFF
+namespace ECFF::PreviewCostHook
 {
 	void Install();
 }

@@ -1,40 +1,14 @@
 #pragma once
 
-namespace ECFF::Settings
+namespace ECFF::Options
 {
-	inline float fEnchantingSkillCostBase()
-	{
-		auto settings = RE::GameSettingCollection::GetSingleton();
-		if (auto setting = settings->GetSetting("fEnchantingSkillCostBase")) {
-			return setting->data.f;
-		}
-		return 0.005f;
-	}
+	inline constexpr float kMinValueMultiplier = 1.0f;
+	inline constexpr float kMaxValueMultiplier = 4.0f;
+	inline constexpr float kDefaultValueMultiplier = 1.85f;
 
-	inline float fEnchantingSkillCostScale()
-	{
-		auto settings = RE::GameSettingCollection::GetSingleton();
-		if (auto setting = settings->GetSetting("fEnchantingSkillCostScale")) {
-			return setting->data.f;
-		}
-		return 0.5f;
-	}
+	void Load();
+	void Save();
 
-	inline float fEnchantingSkillCostMult()
-	{
-		auto settings = RE::GameSettingCollection::GetSingleton();
-		if (auto setting = settings->GetSetting("fEnchantingSkillCostMult")) {
-			return setting->data.f;
-		}
-		return 3.0f;
-	}
-
-	inline float fEnchantingCostExponent()
-	{
-		auto settings = RE::GameSettingCollection::GetSingleton();
-		if (auto setting = settings->GetSetting("fEnchantingCostExponent")) {
-			return setting->data.f;
-		}
-		return 1.1f;
-	}
+	float ValueMultiplier();
+	void  SetValueMultiplier(float multiplier);
 }

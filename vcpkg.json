@@ -10,6 +10,8 @@
     "directxtk",
     "rapidcsv",
     "rsm-binary-io",
+    "simpleini",
+    "skse-mcp",
     "spdlog",
     "xbyak"
   ]
