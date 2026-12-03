@@ -183,8 +183,6 @@ target_compile_definitions(
 		_UNICODE
 )
 
-find_path(SIMPLEINI_INCLUDE_DIRS "SimpleIni.h")
-
 target_include_directories(
 	${PROJECT_NAME}
 	PRIVATE
@@ -192,7 +190,6 @@ target_include_directories(
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 		${SKSE_HOOKING_INCLUDE_DIR}
 		${SKSE_MCP_INCLUDE_DIRS}
-		${SIMPLEINI_INCLUDE_DIRS}
 )
 
 target_link_libraries(

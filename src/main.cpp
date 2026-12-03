@@ -1,7 +1,6 @@
 #include "BaseCostStorage.h"
 #include "EnchantmentValueFix.h"
 #include "LinkedEnchantmentsFix.h"
-#include "Options.h"
 #include "PreviewCostHook.h"
 
 #include "MCPMenu.h"
@@ -10,7 +9,6 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_message)
 {
 	switch (a_message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
-		ECFF::Options::Load();
 		ECFF::BaseCostStorage::Install();
 		ECFF::EnchantmentValueFix::Install();
 		ECFF::LinkedEnchantmentsFix::Install();

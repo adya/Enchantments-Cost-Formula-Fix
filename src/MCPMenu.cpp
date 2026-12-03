@@ -1,6 +1,5 @@
 #include "MCPMenu.h"
-#include "EnchantmentValueFix.h"
-#include "Options.h"
+#include "LegacyBaseCosts.h"
 
 #include <SKSEMCP/SKSEMenuFramework.hpp>
 
@@ -21,56 +20,105 @@ namespace ECFF::Menu
 			}
 		}
 
-		void RenderGeneralSection()
+		// In the order of LegacyBaseCosts::Formula, each completes "... that were created ..." in the sentence of the recalculation.
+		constexpr const char* kFormulaNames[]{
+			"with the vanilla formula",
+			"with the \"Fixed\" formula of version 1.x",
+			"with the \"Reversed\" formula of version 1.x",
+			"with version 2.0 of this mod",
+		};
+
+		void RenderOldEnchantments()
 		{
-			TextWrapped("The gold value of an enchantment grows with the Enchanting skill it was made at, and never drops as the skill grows. The soul gem's charge is worth the same whatever the skill.");
+			static bool confirming = false;
+			static int  formula = -1;  // nothing is selected until the player picks it
+
+			SeparatorText("Old enchantments");
+
+			TextWrapped("Enchantments made before this mod was installed have no record of the skill they were made at, so they keep the game's gold value. "
+						"Recalculate them to have their value grow with your skill.");
 			Spacing();
 
-			const auto ceiling = EnchantmentValueFix::CalculateEfficiencyCeiling();
-			if (ceiling <= 1.05f) {
-				TextWrapped("The cost formula in use doesn't make hits cheaper as the skill grows, so the skill doesn't affect gold value.");
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			// Skills above 100 count as 100, the vanilla formula breaks down at high ones.
+			const auto skill = player ? std::clamp(static_cast<int>(player->AsActorValueOwner()->GetBaseActorValue(RE::ActorValue::kEnchanting)), 0, 100) : 0;
+			const bool hasOld = LegacyBaseCosts::HasEnchantmentsWithoutBaseCost();
+
+			const auto selected = static_cast<LegacyBaseCosts::Formula>(formula);
+			const bool isVersion1 = formula >= 0 && (selected == LegacyBaseCosts::Formula::kFixed || selected == LegacyBaseCosts::Formula::kReversed);
+			const bool isVersion2 = formula >= 0 && selected == LegacyBaseCosts::Formula::kVersion2;
+			const bool oldPlugin = (isVersion1 || isVersion2) && LegacyBaseCosts::IsOldPluginLoaded();
+			// With 2.0 selected the old plugin only gets a warning.
+			const bool ready = hasOld && formula >= 0 && !(isVersion1 && oldPlugin);
+
+			BeginDisabled(!ready);
+			AlignTextToFramePadding();
+			if (Button("Recalculate old enchantments")) {
+				confirming = true;
+			}
+			EndDisabled();
+
+			BeginDisabled(!hasOld);
+			SameLine();
+			Text("that were created");
+			SameLine();
+			SetNextItemWidth(GetFontSize() * 18.0f);
+			Combo("##oldEnchantmentsFormula", &formula, kFormulaNames, static_cast<int>(std::size(kFormulaNames)));
+			ShowTooltip("Vanilla: made without this mod. The cost of a hit stays as it is.\n\n"
+						"\"Fixed\" (1.x): the skill didn't affect the cost. The cost of a hit drops to what the game asks at your current skill.\n\n"
+						"\"Reversed\" (1.x) and 2.0: the cost rose with the skill. It drops the same way.");
+			SameLine();
+			Text("as if they were created with your current skill level (%d)", skill);
+			EndDisabled();
+
+			Spacing();
+
+			if (!hasOld) {
+				confirming = false;
+				TextDisabled("All enchantments have correct cost scaling.");
 				return;
 			}
 
-			const auto maxMultiplier = std::min(Options::kMaxValueMultiplier, ceiling - 0.05f);
-
-			float multiplier = std::min(Options::ValueMultiplier(), maxMultiplier);
-			if (SliderFloat("Value multiplier at skill 100", &multiplier, Options::kMinValueMultiplier, maxMultiplier, "x%.2f")) {
-				Options::SetValueMultiplier(multiplier);
-			}
-			if (IsItemDeactivatedAfterEdit()) {
-				Options::Save();
-				logger::info("Value multiplier set to {:.2f}.", Options::ValueMultiplier());
-			}
-			ShowTooltip(std::format("How many times more gold the effects of an enchantment made at skill 100 are worth than the same enchantment made at skill 0. "
-									"The soul gem's charge is not multiplied.\n\n"
-									"1 makes the skill irrelevant for gold value. The highest possible value is x{:.2f}, how many times more uses skill 100 gives.",
-									ceiling)
-							.c_str());
-
-			if (Button("Reset to default")) {
-				Options::SetValueMultiplier(Options::kDefaultValueMultiplier);
-				Options::Save();
+			if (!ready) {
+				confirming = false;
 			}
 
-			Spacing();
-			Separator();
-			Spacing();
+			PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.75f, 0.2f, 1.0f));
+			if (formula < 0) {
+				TextWrapped("Select how old enchantments were calculated first.");
+			} else if (isVersion1 && oldPlugin) {
+				TextWrapped("Deactivate the old version of the mod first (%s).", LegacyBaseCosts::kOldPluginName);
+			} else if (oldPlugin) {
+				TextWrapped("Are you sure? You have %s from 1.0 active.", LegacyBaseCosts::kOldPluginName);
+			}
+			if (confirming) {
+				TextWrapped("This recalculates old enchantments created %s as if they were created with skill level %d.", kFormulaNames[formula], skill);
+				TextWrapped("This action can be performed only once in a save and cannot be undone, but you can reload a save made before the recalculation.");
+			}
+			PopStyleColor();
 
-			TextDisabled("A new multiplier applies at once to everything enchanted with this version.");
-			TextDisabled("Items enchanted before it keep the value they had.");
+			if (confirming) {
+				if (Button("Yes, recalculate them")) {
+					LegacyBaseCosts::Recalculate(static_cast<float>(skill), selected);
+					confirming = false;
+				}
+				SameLine();
+				if (Button("Cancel")) {
+					confirming = false;
+				}
+			}
 		}
 	}
 
 	void Register()
 	{
 		if (!SKSEMenuFramework::IsInstalled()) {
-			logger::warn("SKSE Menu Framework is not installed, settings are only available in the ini file.");
+			logger::warn("SKSE Menu Framework is not installed, old enchantments can't be recalculated.");
 			return;
 		}
 
 		SKSEMenuFramework::SetSection("Enchanting Cost Formula Fix");
-		SKSEMenuFramework::AddSectionItem("General", RenderGeneralSection);
+		SKSEMenuFramework::AddSectionItem("General", RenderOldEnchantments);
 
 		logger::info("Added the section to SKSE Menu Framework.");
 	}

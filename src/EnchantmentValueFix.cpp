@@ -1,19 +1,12 @@
 #include "EnchantmentValueFix.h"
 #include "BaseCostStorage.h"
 #include "Hooking.h"
-#include "Options.h"
 #include "Patching.h"
 
 namespace ECFF::EnchantmentValueFix
 {
 	namespace
 	{
-		float CalculateCost(float effectStrength, float skillLevel)
-		{
-			static const REL::Relocation<float(float, float)> func{ REL::VariantID{ 25911, 26494, 0x3D06C0 } };
-			return func(effectStrength, skillLevel);
-		}
-
 		float CalculateSkillEfficiency(float skillLevel)
 		{
 			const auto costAtZero = CalculateCost(1.0f, 0.0f);
@@ -25,23 +18,25 @@ namespace ECFF::EnchantmentValueFix
 			return costAtZero / costAtSkill;
 		}
 
+		/// How much the skill raises the gold value of an enchantment made at the given efficiency.
+		///
+		/// Up to the ceiling, which is the efficiency of skill 100, this is the square root of the efficiency.
+		/// The value never grows faster than the uses, so it never reaches the ceiling.
 		float CalculateValueMult(float efficiency)
 		{
-			const auto ceiling = CalculateEfficiencyCeiling();
+			const auto ceiling = CalculateSkillEfficiency(100);
 			if (ceiling <= 1.01f) {
 				return 1.0f;
 			}
 
-			const auto multiplier = std::clamp(Options::ValueMultiplier(), 1.0f, ceiling - 0.01f);
-			const auto strength = std::log(multiplier) / std::log(ceiling);
-
 			efficiency = std::max(efficiency, 1.0f);
 			if (efficiency <= ceiling) {
-				return std::pow(efficiency, strength);
+				return std::sqrt(efficiency);
 			}
 
 			// Past it the bonus flattens out towards the ceiling, leaving the curve smoothly: it has the same slope where they meet. NLA taught me this :P
-			const auto steepness = strength * multiplier / (ceiling - multiplier);
+			const auto multiplier = std::sqrt(ceiling);
+			const auto steepness = 0.5f * multiplier / (ceiling - multiplier);
 			return ceiling - (ceiling - multiplier) * std::pow(ceiling / efficiency, steepness);
 		}
 
@@ -119,9 +114,15 @@ namespace ECFF::EnchantmentValueFix
 		return { getCost(effectStrength, skillLevel), getCost(effectStrength, 0.0f) };
 	}
 
-	float CalculateEfficiencyCeiling()
+	float CalculateCost(float effectStrength, float skillLevel)
 	{
-		return CalculateSkillEfficiency(100);
+		static const REL::Relocation<float(float, float)> func{ REL::VariantID{ 25911, 26494, 0x3D06C0 } };
+		return func(effectStrength, skillLevel);
+	}
+
+	float CalculateBaseCost(float cost, float skillLevel)
+	{
+		return cost * CalculateSkillEfficiency(skillLevel);
 	}
 
 	void Install()
