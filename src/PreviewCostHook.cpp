@@ -11,7 +11,7 @@ namespace ECFF::PreviewCostHook
 		using EnchantConstructMenu = RE::CraftingSubMenus::EnchantConstructMenu;
 
 		/// Replaces the call of the cost function in the preview, so that the menu is known.
-		/// 
+		///
 		/// Here we calculate the cost per hit for current skill as well as baseline at skill 0.
 		/// This cost is then passed to LinkedEnchantmentsFix, to figure out whether we need to create a new enchantment or can use an existing one.
 		struct PreviewCostPatch

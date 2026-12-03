@@ -18,7 +18,7 @@ namespace ECFF::BaseCostStorage
 		};
 		static_assert(sizeof(Record) == 0x8);
 
-		std::shared_mutex                      lock;
+		std::shared_mutex                     lock;
 		std::unordered_map<RE::FormID, float> baseCosts;
 
 		// Only enchantments that still exist get written, so that entries of the destroyed ones don't pile up.

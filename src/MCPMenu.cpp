@@ -35,8 +35,9 @@ namespace ECFF::Menu
 
 			SeparatorText("Old enchantments");
 
-			TextWrapped("Enchantments made before this mod was installed have no record of the skill they were made at, so they keep the game's gold value. "
-						"Recalculate them to have their value grow with your skill.");
+			TextWrapped(
+				"Enchantments made before this mod was installed have no record of the skill they were made at, so they keep the game's gold value. "
+				"Recalculate them to have their value grow with your skill.");
 			Spacing();
 
 			const auto player = RE::PlayerCharacter::GetSingleton();
@@ -64,9 +65,10 @@ namespace ECFF::Menu
 			SameLine();
 			SetNextItemWidth(GetFontSize() * 18.0f);
 			Combo("##oldEnchantmentsFormula", &formula, kFormulaNames, static_cast<int>(std::size(kFormulaNames)));
-			ShowTooltip("Vanilla: made without this mod. The cost of a hit stays as it is.\n\n"
-						"\"Fixed\" (1.x): the skill didn't affect the cost. The cost of a hit drops to what the game asks at your current skill.\n\n"
-						"\"Reversed\" (1.x) and 2.0: the cost rose with the skill. It drops the same way.");
+			ShowTooltip(
+				"Vanilla: made without this mod. The cost of a hit stays as it is.\n\n"
+				"\"Fixed\" (1.x): the skill didn't affect the cost. The cost of a hit drops to what the game asks at your current skill.\n\n"
+				"\"Reversed\" (1.x) and 2.0: the cost rose with the skill. It drops the same way.");
 			SameLine();
 			Text("as if they were created with your current skill level (%d)", skill);
 			EndDisabled();

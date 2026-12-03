@@ -57,8 +57,8 @@ namespace ECFF::LinkedEnchantmentsFix
 			static inline constexpr REL::VariantOffset offset{ 0xCD, 0xC8, 0xCD };
 
 			static inline constexpr VariantSignature<"E8 ?? ?? ?? ?? 4C 8B E0 F3 48 0F 2C 86 18 02 00 00",
-			                                         "E8 ?? ?? ?? ?? 4C 8B E0 F3 0F 2C 86 18 02 00 00",
-			                                         "E8 ?? ?? ?? ?? 4C 8B E0 F3 48 0F 2C 86 18 02 00 00">
+				"E8 ?? ?? ?? ?? 4C 8B E0 F3 0F 2C 86 18 02 00 00",
+				"E8 ?? ?? ?? ?? 4C 8B E0 F3 48 0F 2C 86 18 02 00 00">
 				signature;
 
 			using Proxy = CraftEnchantment_Base<CraftArmorEnchantmentHook, false>;
