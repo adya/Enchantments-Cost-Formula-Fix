@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 set(NAME "EnchantingCostFormulaFix" CACHE STRING "")
-set(VERSION 2.0.0 CACHE STRING "")
+set(VERSION 3.0.0 CACHE STRING "")
 
 # ---- Options ----
 

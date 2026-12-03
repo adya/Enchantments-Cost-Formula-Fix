@@ -1,6 +1,6 @@
 {
   "name": "ecff",
-  "version-string": "2.0.0",
+  "version-string": "3.0.0",
   "description": "A mod that makes enchanting cost scale with Player's skill level.",
   "homepage": "https://github.com/adya/Enchantments-Cost-Formula-Fix",
   "license": "MIT",
