@@ -63,14 +63,24 @@ namespace ECFF::Menu
 			SameLine();
 			Text("that were created");
 			SameLine();
-			SetNextItemWidth(GetFontSize() * 18.0f);
+			// Just wide enough for the longest name, its padding and the arrow button.
+			float nameWidth = 0.0f;
+			for (const auto name : kFormulaNames) {
+				nameWidth = std::max(nameWidth, CalcTextSize(name).x);
+			}
+			SetNextItemWidth(nameWidth + GetStyle()->FramePadding.x * 2.0f + GetFrameHeight());
 			Combo("##oldEnchantmentsFormula", &formula, kFormulaNames, static_cast<int>(std::size(kFormulaNames)));
 			ShowTooltip(
 				"Vanilla: made without this mod. The cost of a hit stays as it is.\n\n"
 				"\"Fixed\" (1.x): the skill didn't affect the cost. The cost of a hit drops to what the game asks at your current skill.\n\n"
 				"\"Reversed\" (1.x) and 2.0: the cost rose with the skill. It drops the same way.");
+			// ImGui wraps only within the column the text starts in, so a phrase that doesn't fit moves to its own line.
+			const auto ending = std::format("as if they were created with your current skill level ({})", skill);
 			SameLine();
-			Text("as if they were created with your current skill level (%d)", skill);
+			if (CalcTextSize(ending.c_str()).x > GetContentRegionAvail().x) {
+				NewLine();
+			}
+			TextWrapped("%s", ending.c_str());
 			EndDisabled();
 
 			Spacing();
