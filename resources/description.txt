@@ -1,69 +1,67 @@
-[quote][center][b][color=#cc0000][size=6]WARNING[/size][/color][/b][/center]
-[size=3]With this mod installed Enchanted Weapons will have fewer charges at higher Enchanting Skill levels. On average there will be from 1.5 times (on Enchanting 30) up to 3 times (on Enchanting 100) less uses. This is true for all old versions of the mod and the newest 2.0.
+[size=5][b]Intro[/b][/size]
+This mod started when I noticed that enchantments get cheaper as your Enchanting skill improves, which never made sense to me. Ever since, I've been trying to solve it. And for the longest time the fix always had a big downside: weapons got fewer uses. But this changes today! Now you can have both: more uses [i]and[/i] more valuable items.
 
-Enchantment Cost is also used to calculate Charge per use for weapons, meaning that increasing prices will reduce the number of charges your weapon could have.
-
-With that said, one could come up with an explanation that as your skill progresses the enchantment gets more powerful, thus consumes more charge, making fewer strikes, but each of them is more notable :P which could be... good enough explanation, in that case please proceed with the download :) Thanks![/size][/quote]
 
 [size=5][b]Description[/b][/size]
 
-Enchantment Cost is designed in a way that makes Enchanting skill negatively affect the final price, so the more you enchant, the less valuable your Enchantments become. On top of this, that formula completely zeroes price at Enchanting = 200. While this isn't a big deal in Vanilla Skyrim, it certainly becomes annoying if you use [url=https://www.nexusmods.com/skyrimspecialedition/mods/8889]Skyrim Uncapper[/url] (or [url=https://www.nexusmods.com/skyrimspecialedition/mods/59855]NIHTweaks[/url] for AE players), because you can't really benefit from leveling Enchanting [size=2](it makes enchantments 1% stronger for every 4 levels of the skill[/size][color=#cccccc] [size=1](according to [url=https://en.uesp.net/wiki/Skyrim:Enchanting]Skyrim:Enchanting - The Unofficial Elder Scrolls Pages (UESP)[/url])[/size][/color][size=2])[/size].
+Every enchantment has a hidden Enchantment Cost. On weapons, it's how much charge each hit drains, so a lower cost means more uses. But the game also uses it to set the gold value, so a lower cost means a cheaper item.
 
-[size=4][b][u]Not to be confused with [url=https://www.nexusmods.com/skyrimspecialedition/articles/2980]Enchantment Cost Fix[/url] (or [url=https://www.nexusmods.com/skyrimspecialedition/mods/21055]Enchantment Reload Fix[/url]).
-[/u][/b][/size]
-[quote]I'd suggest using [url=https://www.nexusmods.com/skyrimspecialedition/articles/2980]Enchantment Cost Fix[/url] together with [b]Enchantments Cost Formula Fix[/b] (this mod) to make the most out of it.[/quote]
+This mod contains two fixes: [b][color=#3c78d8]Enchantment Value Fix[/color][/b] and [b][color=#ffd966]Linked Enchantments Fix[/color][/b].
 
-[size=5][b]The Fix[/b][/size]
+[color=#3c78d8][size=4][b]Enchantment Value Fix[/b][/size][/color]
+[i][color=#6d9eeb]Makes the Gold Value of your enchantments grow with your skill, without losing weapon uses.[/color][/i]
 
-Makes prices of enchantments increase with your Enchanting skill level. It is similar to "Reversed" formula from ECFF 1.0, but uses power of SKSE plugin to replace the entire formula. No perks, no scripts, no edited game settings just the patched formula.
+Before/After
+[spoiler][img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1754518310-9028844.png[/img]
+[img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1754518320-707529102.png[/img][/spoiler]
+In Vanilla, the better you get at Enchanting, the less your items are worth. You never even get the full value, because your starting skill of 15 already makes enchantments ~20% cheaper.
 
+Previous versions of this mod made the cost rise with skill instead. That fixed the value, but weapons got fewer uses.
 
-[size=5][b]The Math[/b][/size][size=1]
-(totally skippable if you're not into math)
-[/size]
+v3.0 leaves the Enchantment Cost alone and stores a separate [b]Enchantment Value Cost[/b], used only for gold value. [u]Now both uses and gold value grow with your Enchanting skill[/u].
+
+Under the hood, the game calculates the Enchantment Cost as usual. The mod then calculates it again for 0 skill, to see how much your skill has lowered it. From that it produces the Enchantment Value Cost, which grows at about 50% of the rate at which the Enchantment Cost drops.
+
+This works with whatever Enchantment Cost Formula your game uses.
+
+Here is an illustration that compares old formulas with the new one from v3:
 [spoiler]
-Original formula in question looks like the following:
-[color=#6d9eeb][b](fEnchantingSkillCostMult [/b][b]*[/b] [/color][b](BaseEffectCost * SoulGemUsedCharges / GrandSoulGemCharges) ^ fEnchantingCostExponent)[/b][color=#ffd966] [b]* (1 - (skill * fEnchantingSkillCostBase) ^ fEnchantingSkillCostScale[/b][b])[/b][/color]
-[color=#d8d8d8][size=1](more detailed description of the values used in the formula can be found [url=https://www.nexusmods.com/skyrimspecialedition/articles/1025]here [/url]or [url=https://www.nexusmods.com/skyrimspecialedition/articles/2980]here[/url])
+This diagram shows how an example enchantment with a base cost of [b]157[/b] will be priced throughout leveling Enchanting skill. 
+[b][color=#3c78d8]Blue[/color][/b] - v3 value
+[b][color=#e69138]Orange[/color][/b] - v1 "Fixed" formula
+[b][color=#cc4125]Red[/color][/b] - v1 "Reverse" formula
+[b][color=#3d85c6]Blue[/color][/b] (lower one) - v2 "Dynamic" formula
+[b][color=#6aa84f]Green[/color][/b] - Vanilla formula
+[img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1796425118-1131042647.png[/img][/spoiler]
 
-[/size][/color][b][color=#6d9eeb]Blue part[/color][color=#93c47d] [/color][/b]of the formula is essentially some constant value depending on what enchantment you're creating and what Soul Gem will be used.
-[b][color=#ffd966]Yellow part[/color][/b] of the formula is the reason for the costs to decline as [b]fEnchantingSkillCostScale[/b] is set to 0.5, turning this part into a [i]y = (1 - sqrt(ax))[/i], which[i] [/i]is a [url=https://en.wikipedia.org/wiki/Monotonic_function]decreasing function[/url] which makes the whole price formula also decreasing.
+[color=#ffd966][size=4][b]Linked Enchantments Fix[/b][/size][/color]
+[i][color=#ffe599]Makes enchanted items created at different Enchanting levels have separate value and uses.[/color][/i]
+
+Before/After
+[spoiler][img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1796426224-1965920068.png[/img]
+[img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1796426224-875144490.png[/img][/spoiler]
 
 
-[size=4][b]Dynamic Formula[/b][/size]
+The game keeps a list of the enchantments you've created, and tells them apart only by their effects. So if you make the same enchantment again at a higher skill, it reuses the old entry and overwrites its cost. The enchantments on your older items then take on the new cost, changing their uses and value.
 
-This variant changes [b][color=#ffd966]yellow part[/color][/b] with an alternative function for skill level [b](1.5 - exp ^ (-(skill * fEnchantingSkillCostBase) ^ fEnchantingSkillCostScale))[/b] which is an [url=https://en.wikipedia.org/wiki/Monotonic_function]increasing function[/url]. It works for any sensible values of related Game Settings that would also work with Vanilla formula.
-
-The end result looks like this:
-[b][color=#6d9eeb](fEnchantingSkillCostMult * (BaseEffectCost * SoulGemUsedCharges / GrandSoulGemCharges) ^ fEnchantingCostExponent)[/color][/b][color=#ffd966][b] * (1.5 - exp ^ (-(skill * fEnchantingSkillCostBase) ^ fEnchantingSkillCostScale))[/b][/color]
-
-Here is an illustration that compares Vanilla, Dynamic and old (Fixed and Reversed) formulas:
-[spoiler]
-This diagram illustrates how an arbitrary Enchantment with [b]BaseEffectCost=157[/b][size=1](can't remember which enchantment I took as example)[/size][b] [/b]will be priced throughout leveling Enchanting skill.
-[img]https://staticdelivery.nexusmods.com/mods/1704/images/62144/62144-1754518325-873680536.png[/img][/spoiler]
-
-Check the interactive diagram [url=https://www.desmos.com/calculator/bc96247ac0]here [/url]to see how formula behaves with various parameters.
-All values there have configured meaningful ranges, so you can see how certain changes will be reflected in the price.[/spoiler]
+The mod makes the game compare the Enchantment Cost and Enchantment Value Cost too. If they differ, the new enchantment gets its own entry, and your older items stay as they were.
 
 
 [size=5][b]Compatibility[/b][/size]
 
 [list]
-[*]Compatible with all enchantment mods, including but not limited to [url=https://www.nexusmods.com/skyrimspecialedition/mods/6285]Summermyst[/url] and [url=https://www.nexusmods.com/skyrimspecialedition/mods/57138]Thaumaturgy[/url].[/*]
-[*]Compatible with all mods that add/remove enchanters in the world (e.g. adding object references) as well as retextures/re-models.[/*]
-[*]Compatible with mods that add completely new enchanter objects or use/edit vanilla enchanters.[/*]
-[*][b]NOT[/b] compatible with either old [url=https://www.nexusmods.com/skyrimspecialedition/mods/8473]Enchanting Adjustments and Price-Charge Bug Fix[/url] or [url=https://www.nexusmods.com/skyrimspecialedition/mods/49471]Enchanting Adjustments Updated[/url] as it uses the same game settings to make prices be affected by actual enchantment's magnitude, but their solution works only for Vanilla Enchanting perks, and does not detect specific items perks (like Jewelry enchantments).[/*]
-[*]Mods that change settings used in formula ([b]fEnchantingSkillCostMult[/b],[b] [/b][b]fEnchantingSkillCostBase[/b],[b] [/b][b]fEnchantingCostExponent[/b]) might break pricing so that everything will become ridiculously expensive or cheap.[/*]
+[*]Compatible with all enchantment mods, including but not limited to [url=https://www.nexusmods.com/skyrimspecialedition/mods/6285]Summermyst[/url] and [url=https://www.nexusmods.com/skyrimspecialedition/mods/57138]Thaumaturgy[/url].[/*]
+[*]Compatible with all mods that add/remove Arcane Enchanters in the world (e.g. adding object references) as well as retextures/re-models.[/*]
+[*]Compatible with mods that add completely new Arcane Enchanters or use/edit Vanilla ones.[/*]
+[*]Compatible with both the original [url=https://www.nexusmods.com/skyrimspecialedition/mods/8473]Enchanting Adjustments and Price-Charge Bug Fix[/url] and [url=https://www.nexusmods.com/skyrimspecialedition/mods/49471]Enchanting Adjustments Updated[/url].[/*]
 [/list]
 
-[b][size=5]2.0 vs 1.0[/size][/b]
 
-There are couple of notable improvements:
+[color=#45818e][size=5][b]Source Code[/b][/size][/color]
+You can find the source code on [url=https://github.com/adya/Enchantments-Cost-Formula-Fix]GitHub[/url].
 
-[list]
-[*]Obviously, no more perks, abilities, scripts and modifications of Game Settings to achieve the result.[/*]
-[*]No more "Fixed" formula, since that's not fun and was only provided to play it absolutely safe :) now it is safe by default.[/*]
-[*]The formula is safe for "uncapped" skills, and can grow indefinitely, slowing growth rate, so no way to exploit it :P[/*]
-[*]Cost at Enchanting skills less than 15 will be slightly smaller than in Reversed formula, however the cost increase with the skill level will be faster, so both formulas arrive at approximately the same value at Enchnating 100 (actually, new formula will be slightly higher)[/*]
-[*]Compatibility is much better, since there are no more scripts and other stuff, so as long as furniture uses Enchanting Menu it will work.[/*]
-[/list]
+
+[color=#3c78d8][size=5][b]Support[/b][/size][/color]
+Thank you for using my mods! If you enjoy them and would like to support me, you can use the links below.
+[url=https://www.flaticon.com/search?author_id=353&style_id=&type=standard&word=cat][img]https://i.imgur.com/1roacCR.png[/img][/url]
+[url=https://patreon.com/Arkhlus][img]https://i.imgur.com/tkWIT9M.gif[/img][/url]
