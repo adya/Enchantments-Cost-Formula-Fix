@@ -70,7 +70,7 @@ SKSE_EXPORT bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 
-	SKSE::Init(a_skse, { .log = false, .trampoline = true, .trampolineSize = 128 });
+	SKSE::Init(a_skse, { .log = false, .trampoline = true, .trampolineSize = 15 + 50 + 14 * 5 });
 
 	SKSE::GetMessagingInterface()->RegisterListener(MessageHandler);
 

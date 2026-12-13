@@ -109,11 +109,6 @@ namespace ECFF::EnchantmentValueFix
 		};
 	}
 
-	EnchantmentCost CalculateCosts(float effectStrength, float skillLevel, const std::function<float(float, float)>& getCost)
-	{
-		return { getCost(effectStrength, skillLevel), getCost(effectStrength, 0.0f) };
-	}
-
 	float CalculateCost(float effectStrength, float skillLevel)
 	{
 		static const REL::Relocation<float(float, float)> func{ REL::VariantID{ 25911, 26494, 0x3D06C0 } };
